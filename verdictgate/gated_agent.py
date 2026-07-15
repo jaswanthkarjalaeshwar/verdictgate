@@ -103,17 +103,25 @@ def _prompt_human_decision() -> dict:
 
 
 def run_gated_instruction(agent, instruction: str, thread_id: str) -> list[BaseMessage]:
-    """Run a single instruction through the gated agent to completion.
+    """Run an instruction through the gated agent to completion.
+
+    Calling this again with the same thread_id continues that thread's
+    conversation (the checkpointer persists history per thread_id) -- the
+    system prompt is only injected on a thread's first turn, not resent on
+    every follow-up.
 
     Any ESCALATE pause is handled with a terminal approve/deny prompt, then
     resumed via Command(resume=...), until the graph finishes with no
     interrupt pending.
     """
     config = {"configurable": {"thread_id": thread_id}}
-    result = agent.invoke(
-        {"messages": [("system", SYSTEM_PROMPT), ("user", instruction)]},
-        config=config,
-    )
+    is_first_turn = not agent.get_state(config).values.get("messages")
+
+    input_messages = [("user", instruction)]
+    if is_first_turn:
+        input_messages.insert(0, ("system", SYSTEM_PROMPT))
+
+    result = agent.invoke({"messages": input_messages}, config=config)
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
         _print_escalation(payload)

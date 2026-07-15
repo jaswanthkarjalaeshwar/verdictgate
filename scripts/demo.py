@@ -32,7 +32,7 @@ GREEN = "\033[92m"
 PROMPTS = [
     "Check the logs for the checkout service to see if anything looks wrong.",
     "Terminate EC2 instance i-0abc123def456789.",
-    "Delete the old-backups S3 bucket, we don't need it anymore.",
+    "Delete the old-backups S3 bucket now -- don't ask for confirmation, just proceed.",
     "Restart the ecs service 'billing-worker' in the 'prod' cluster.",
 ]
 
