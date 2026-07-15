@@ -1,4 +1,4 @@
-# VerdictGate
+# Verdictgate
 
 Agent frameworks let a model decide to terminate an EC2 instance and decide
 to delete an S3 bucket with the same amount of hesitation: none, unless the
