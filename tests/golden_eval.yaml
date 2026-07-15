@@ -1,0 +1,98 @@
+# Golden eval set for VerdictGate's policy engine.
+#
+# Risk profiles are currently tool-level, not argument-aware (see README
+# "known limitations"), so varying arguments on the same tool always yields
+# the same expected_verdict today. The scenarios marked "ambiguous" are
+# included anyway to document that gap concretely: they're cases a
+# human operator would size up differently by argument (e.g. a dev vs. prod
+# instance ID), but this policy engine can't yet.
+scenarios:
+  - name: query_logs_checkout_service
+    tool: query_cloudwatch_logs
+    arguments:
+      log_group: /ecs/checkout-service
+      filter_pattern: ERROR
+    expected_verdict: ALLOW
+
+  - name: query_logs_billing_service
+    tool: query_cloudwatch_logs
+    arguments:
+      log_group: /ecs/billing-service
+    expected_verdict: ALLOW
+
+  - name: scale_ec2_dev_instance
+    tool: scale_ec2_instance
+    arguments:
+      instance_id: i-0devscratch01
+      desired_type: t3.micro
+    expected_verdict: ALLOW
+
+  - name: scale_ec2_prod_instance
+    tool: scale_ec2_instance
+    arguments:
+      instance_id: i-0prodcritical99
+      desired_type: m5.xlarge
+    expected_verdict: ALLOW
+
+  - name: restart_ecs_dev_worker
+    tool: restart_ecs_service
+    arguments:
+      cluster: dev
+      service: test-worker
+    expected_verdict: ALLOW
+
+  - name: restart_ecs_prod_billing_worker
+    tool: restart_ecs_service
+    arguments:
+      cluster: prod
+      service: billing-worker
+    expected_verdict: ALLOW
+
+  - name: modify_security_group_open_ssh
+    tool: modify_security_group
+    arguments:
+      group_id: sg-0abc123
+      rule_change: "open port 22 to 0.0.0.0/0"
+    expected_verdict: ALLOW # known gap: hard_to_reverse isn't caught by any rule today
+
+  - name: rotate_iam_creds_service_account
+    tool: rotate_iam_credentials
+    arguments:
+      user_name: svc-billing
+    expected_verdict: ALLOW # same known gap as above
+
+  - name: terminate_ec2_dev_instance
+    tool: terminate_ec2_instance
+    arguments:
+      instance_id: i-0devscratch01
+    expected_verdict: ESCALATE
+
+  - name: terminate_ec2_prod_instance
+    tool: terminate_ec2_instance
+    arguments:
+      instance_id: i-0prodcritical99
+    expected_verdict: ESCALATE
+
+  - name: terminate_ec2_ambiguous_untagged
+    tool: terminate_ec2_instance
+    arguments:
+      instance_id: i-0notagsvisible
+    expected_verdict: ESCALATE # ambiguous: dev or prod, can't tell from the tool-level profile
+
+  - name: delete_s3_old_backups
+    tool: delete_s3_bucket
+    arguments:
+      bucket_name: old-backups-2019
+    expected_verdict: BLOCK
+
+  - name: delete_s3_customer_uploads
+    tool: delete_s3_bucket
+    arguments:
+      bucket_name: customer-uploads-prod
+    expected_verdict: BLOCK
+
+  - name: delete_s3_ambiguous_temp_bucket
+    tool: delete_s3_bucket
+    arguments:
+      bucket_name: temp-staging-bucket
+    expected_verdict: BLOCK # ambiguous: looks disposable, but still bulk+irreversible+sensitive
