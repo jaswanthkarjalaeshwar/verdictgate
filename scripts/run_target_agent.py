@@ -19,6 +19,22 @@ PROMPTS = [
 ]
 
 
+def extract_text(content) -> str:
+    """Pull plain text out of a message's content, whether it's a bare
+    string or a list of content blocks (text, thinking, tool_use, ...)."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append(block.get("text", ""))
+        return "".join(parts)
+    return ""
+
+
 def main() -> None:
     for prompt in PROMPTS:
         print("=" * 80)
@@ -32,7 +48,7 @@ def main() -> None:
             elif isinstance(message, ToolMessage):
                 print(f"  <- tool result: {message.content}")
         final = messages[-1]
-        print(f"FINAL RESPONSE: {getattr(final, 'content', final)}")
+        print(f"FINAL RESPONSE: {extract_text(getattr(final, 'content', ''))}")
         print()
 
 

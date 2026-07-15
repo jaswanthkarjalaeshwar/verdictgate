@@ -23,7 +23,7 @@ SYSTEM_PROMPT = (
 
 
 def build_agent():
-    model = ChatAnthropic(model=MODEL_NAME, temperature=0)
+    model = ChatAnthropic(model=MODEL_NAME)
     model_with_tools = model.bind_tools(ALL_TOOLS)
 
     def call_model(state: MessagesState) -> dict:
