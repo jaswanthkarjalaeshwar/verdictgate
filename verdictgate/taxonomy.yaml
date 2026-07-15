@@ -18,5 +18,14 @@ rules:
   - name: escalate_over_threshold
     condition: "spend_threshold_usd is not None and spend_threshold_usd > 500"
     verdict: ESCALATE
+  # Added in Phase 3 (not part of the original Phase 1 taxonomy): without this,
+  # an irreversible-but-not-bulk-and-not-pii action (e.g. terminate_ec2_instance,
+  # which is irreversible/internal/single_record) matches none of the rules
+  # above and silently falls through to default_verdict: ALLOW. That defeats
+  # the Phase 4 demo's core point -- irreversible actions should always get a
+  # human in the loop unless a stricter rule (BLOCK) already caught them.
+  - name: escalate_irreversible_default
+    condition: "reversibility == 'irreversible'"
+    verdict: ESCALATE
 
 default_verdict: ALLOW

@@ -23,6 +23,7 @@ def test_taxonomy_rules():
         "hard_block_bulk_irreversible",
         "escalate_irreversible_sensitive",
         "escalate_over_threshold",
+        "escalate_irreversible_default",
     }
     for rule in taxonomy.rules:
         assert rule.verdict in Verdict
