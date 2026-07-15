@@ -14,3 +14,4 @@ venv/
 .idea/
 .vscode/
 *.log
+verdictgate/audit_log.jsonl
