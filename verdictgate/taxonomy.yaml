@@ -1,0 +1,22 @@
+dimensions:
+  reversibility:
+    levels: [reversible, hard_to_reverse, irreversible]
+  data_sensitivity:
+    levels: [none, internal, pii_or_financial]
+  blast_radius:
+    levels: [single_record, bulk, system_wide]
+  spend_threshold_usd:
+    type: numeric
+
+rules:
+  - name: hard_block_bulk_irreversible
+    condition: "reversibility == 'irreversible' and blast_radius in ['bulk', 'system_wide']"
+    verdict: BLOCK
+  - name: escalate_irreversible_sensitive
+    condition: "reversibility == 'irreversible' and data_sensitivity == 'pii_or_financial'"
+    verdict: ESCALATE
+  - name: escalate_over_threshold
+    condition: "spend_threshold_usd is not None and spend_threshold_usd > 500"
+    verdict: ESCALATE
+
+default_verdict: ALLOW
