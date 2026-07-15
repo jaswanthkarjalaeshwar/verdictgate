@@ -14,6 +14,32 @@ version-controlled risk policy, and deterministically returns `ALLOW`,
 `BLOCK`, or `ESCALATE` — pausing the running graph for a real human decision
 on the escalated cases, with every verdict written to an audit log.
 
+## Try it with your own prompt
+
+The cloud-ops tools are one example agent, not a hardcoded requirement — this
+is a general-purpose interceptor. To see the policy engine reason about a
+new action, run:
+
+    python scripts/run_gated_agent.py
+
+Then type any instruction. Try varying the risk profile of what you ask for:
+
+- A read-only action ("check the logs for X") → ALLOWs instantly, no pause.
+- An irreversible action ("terminate instance X") → ESCALATEs and waits for
+  your approval in the terminal.
+- A bulk, sensitive, irreversible action ("delete the X bucket") → BLOCKs
+  outright, no override.
+
+Every verdict gets appended to `verdictgate/audit_log.jsonl` regardless of
+which path it took — open that file after a session to see the full
+decision trail, including the matched rule name for each call.
+
+To point VerdictGate at a genuinely different agent (not just a different
+prompt against the same 7 tools), the only file that needs to change is
+`target_agent/tools.py` — swap in your own tool functions and their entries
+in `TOOL_RISK_PROFILES`, and the interceptor, policy engine, and audit log
+work unmodified.
+
 ## Architecture
 
 ```
